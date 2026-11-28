@@ -29,3 +29,19 @@ variable "mysql_user" {
 variable "mysql_password" { 
     type = string 
 }
+
+variable "minio_user"{ 
+    type = string 
+}
+
+variable "minio_password" { 
+    type = string 
+}
+
+variable "minio_api_port"{ 
+    type = number 
+}
+
+variable "minio_console_port" { 
+    type = number 
+}

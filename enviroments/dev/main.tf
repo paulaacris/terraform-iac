@@ -47,3 +47,14 @@ module "loadbalancer" {
     lb_policy = var.lb_policy
     restart_policy = "no"
 }
+
+module "storage" {
+  source = "../../modules/storage"
+  env = var.env
+  network_name = module.network.network_name
+  minio_user = var.minio_user
+  minio_password = var.minio_password
+  api_port = var.minio_api_port
+  console_port = var.minio_console_port
+  restart_policy = "no"
+}
