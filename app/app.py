@@ -149,7 +149,7 @@ def crear_favorito():
 
     return jsonify({"ok": True}), 201
 
-def init_db(retries=10):
+def init_db(retries=30):
     """create the favorites table when the web starts"""
     for _ in range(retries):
         try:

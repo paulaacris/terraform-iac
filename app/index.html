@@ -157,7 +157,8 @@
 
             // Generando las tarjetas de cada Pokémon
             gen.starters.forEach(poke => {
-                const imgUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.id}.png`;
+                const minioUrl = `http://localhost:9000/statics/${poke.name.toLowerCase()}.png`;
+                const fallbackUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${poke.id}.png`;
                 
                 const typeBadges = poke.types.map(t => 
                     `<span class="px-3 py-1 text-xs font-bold rounded-full type-${t.toLowerCase()} uppercase shadow-sm inline-block mr-1">${t}</span>`
@@ -171,7 +172,7 @@
                         <span class="text-gray-400 font-bold text-sm">#${String(poke.id).padStart(3, '0')}</span>
                     </div>
                     <div class="relative w-40 h-40 mb-4 bg-gray-50 rounded-full flex items-center justify-center p-4">
-                        <img src="${imgUrl}" alt="${poke.name}" class="w-full h-full object-contain filter drop-shadow-md z-10 relative" loading="lazy">
+                        <img src="${minioUrl}" onerror="this.onerror=null;this.src='${fallbackUrl}';" alt="${poke.name}" class="w-full h-full object-contain filter drop-shadow-md z-10 relative" loading="lazy">                    
                     </div>
                     <h3 class="text-xl font-bold mb-3 text-gray-800">${poke.name}</h3>
                     <div class="mb-4 flex gap-1 justify-center">
