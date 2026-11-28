@@ -1,0 +1,49 @@
+terraform {
+    required_providers {
+        docker = {
+        source = "kreuzwerker/docker"
+        version = "~> 3.0"
+        }
+    }
+}
+
+provider "docker" {}
+
+module "network" {
+    source = "../../modules/network"
+    env = var.env
+}
+
+module "database" {
+    source = "../../modules/database"
+    env = var.env
+    network_name = module.network.network_name
+    mysql_root_password = var.mysql_root_password
+    mysql_database = var.mysql_database
+    mysql_user = var.mysql_user
+    mysql_password = var.mysql_password
+    restart_policy = "no"
+}
+
+module "webapp" {
+    source = "../../modules/webapp"
+    env = var.env
+    app_dir = abspath("${path.root}/../../app")
+    replicas = var.web_replicas
+    network_name = module.network.network_name
+    db_host = module.database.db_host
+    mysql_user = var.mysql_user
+    mysql_password = var.mysql_password
+    mysql_database = var.mysql_database
+    restart_policy = "no"
+}
+
+module "loadbalancer" {
+    source = "../../modules/loadbalancer"
+    env = var.env
+    network_name = module.network.network_name
+    external_port = var.lb_port
+    backend_instances = module.webapp.instance_names
+    lb_policy = var.lb_policy
+    restart_policy = "no"
+}
