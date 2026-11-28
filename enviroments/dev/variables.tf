@@ -45,3 +45,19 @@ variable "minio_api_port"{
 variable "minio_console_port" { 
     type = number 
 }
+
+variable "prometheus_port" { 
+    type = number 
+}
+
+variable "grafana_port" { 
+    type = number 
+}
+
+variable "grafana_user" { 
+    type = string 
+}
+
+variable "grafana_password" { 
+    type = string 
+}

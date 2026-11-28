@@ -58,3 +58,15 @@ module "storage" {
   console_port = var.minio_console_port
   restart_policy = "no"
 }
+
+module "monitoring" {
+  source = "../../modules/monitoring"
+  env = var.env
+  network_name = module.network.network_name
+  prometheus_port = var.prometheus_port
+  grafana_port = var.grafana_port
+  grafana_user = var.grafana_user
+  grafana_password = var.grafana_password
+  enable_alerts = false
+  restart_policy = "no"
+}
