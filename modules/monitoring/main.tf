@@ -22,6 +22,10 @@ resource "docker_image" "loki" { # db logs
     keep_locally = true
 }
 
+resource "docker_volume" "loki_data" {
+  name = "loki-data-${var.env}"
+}
+
 resource "docker_image" "promtail" { # lee logs de docker y los envia a loki
     name         = "grafana/promtail:3.1.1"
     keep_locally = true
@@ -30,6 +34,10 @@ resource "docker_image" "promtail" { # lee logs de docker y los envia a loki
 resource "docker_image" "grafana" { # web para ver gráficas 
     name         = "grafana/grafana:11.3.0"
     keep_locally = true
+}
+
+resource "docker_volume" "grafana_data" {
+    name = "grafana-data-${var.env}"
 }
 
 # --- CONFIGURACIONES DINÁMICAS ---
@@ -206,6 +214,11 @@ resource "docker_container" "loki" {
     restart = var.restart_policy
     command = ["-config.file=/etc/loki/local-config.yaml"]
 
+    volumes {
+      volume_name    = docker_volume.loki_data.name
+      container_path = "/loki"
+    }
+
     networks_advanced {
         name = var.network_name
     }
@@ -239,21 +252,26 @@ resource "docker_container" "grafana" {
     restart = var.restart_policy
 
     env = [
-        "GF_SECURITY_ADMIN_USER=${var.grafana_user}",
-        "GF_SECURITY_ADMIN_PASSWORD=${var.grafana_password}"
+      "GF_SECURITY_ADMIN_USER=${var.grafana_user}",
+      "GF_SECURITY_ADMIN_PASSWORD=${var.grafana_password}"
     ]
 
     ports {
-        internal = 3000
-        external = var.grafana_port
+      internal = 3000
+      external = var.grafana_port
+    }
+
+    volumes {
+      volume_name    = docker_volume.grafana_data.name
+      container_path = "/var/lib/grafana"
     }
 
     upload {
-        content = local.grafana_datasources_yml
-        file = "/etc/grafana/provisioning/datasources/datasources.yml"
+      content = local.grafana_datasources_yml
+      file = "/etc/grafana/provisioning/datasources/datasources.yml"
     }
 
     networks_advanced {
-        name = var.network_name
+      name = var.network_name
     }
 }
