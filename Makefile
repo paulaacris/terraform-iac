@@ -4,6 +4,20 @@ ENV_DIR := enviroments/$(ENV)
 PARALLELISM := 2 
 PORT := $(if $(filter prod,$(ENV)),8080,8081)
 
+url:
+	@echo "=== DEV ==="
+	@echo 'grafana_url = "http://localhost:3001"'
+	@echo 'minio_console_url = "http://localhost:9001"'
+	@echo 'prometheus_url = "http://localhost:9091"'
+	@echo 'web_instances = ["web-dev-1", "web-dev-2"]'
+	@echo 'web_url = "http://localhost:8081"'
+	@echo ""
+	@echo "=== PROD ==="
+	@echo 'grafana_url = "http://localhost:3000"'
+	@echo 'minio_console_url = "http://localhost:9011"'
+	@echo 'prometheus_url = "http://localhost:9090"'
+	@echo 'web_instances = ["web-prod-1", "web-prod-2", "web-prod-3"]'
+	@echo 'web_url = "http://localhost:8080"'
 
 setup:                                     
 	@echo "Checking Docker requirements..."
@@ -66,10 +80,6 @@ stop-cache: # Apaga únicamente el contenedor de caché del entorno
 start-cache: # Arranca de nuevo el contenedor de caché del entorno
 	docker start cache-$(ENV)
 
-
-
-
-
 balance:
 	@grep -E '^[[:space:]]*lb_policy[[:space:]]*=' $(ENV_DIR)/*.tfvars || true
 	@for i in 1 2 3 4 5 6; do \
@@ -85,7 +95,6 @@ start-web:
 
 logs:
 	docker logs web-$(ENV)-1 --tail 20
-
 
 stress-cpu-prod:
 	@echo "Generando carga en prod..."
