@@ -27,7 +27,7 @@ down:
 	-docker rm -fv $$(docker ps -aq --filter "name=-$(ENV)")
 
 clean:
-	-docker volume rm $$(docker volume ls -q | grep -E -- "$(ENV)" | grep -v -E "grafana|minio")
+	-docker volume rm $$(docker volume ls -q | grep -E -- "$(ENV)" | grep -v -E "grafana|minio|loki")
 
 ps: # Muestra los contenedores activos y su estado (Up / healthy)
 	docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}" 
@@ -83,7 +83,14 @@ start-web:
 	docker start web-$(ENV)-1
 
 
+logs:
+	docker logs web-$(ENV)-1 --tail 20
 
+
+stress-cpu-prod:
+	@echo "Generando carga en prod..."
+	@for i in $$(seq 1 20); do for j in $$(seq 1 1500); do curl -s http://localhost:8080/ >/dev/null || true; done & done; wait
+	
 
 # pattern 
 %-dev:
